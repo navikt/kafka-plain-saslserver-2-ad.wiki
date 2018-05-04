@@ -42,7 +42,23 @@ The default SASL authentication is done by lookup into a JAAS config file contai
         //NTT
 ...
 ```
-The following classes 
+We have a self-service system called BASTA, automatic creation of service accounts, placing them just one level down from were all the other service accounts are created.
 
+The following classes, placed in package `ldap`, are used for authentication
+* LDAPConfig - holding the ldapconfig.yaml configuration
+* LDAPCache - containing a cache for bind and group membership
+* LDAPBase - base class for LDAP connection
+* LDAPAuthentication - based on LDAPBase, performing LDAP bind
 
 # Authorization
+Classes in package `authorization` is the essence of authorization, group membership of groups placed in topic ACLs. SimpleLDAPAuthorizer inherits from the default kafka open source SimpleAclAuthorizer. The focal point of authorization is SimpleLDAPauthorizer::authorize.
+
+Observe that we are not handling security between kafka components (zookeeper, broker, schema registry - see super.users in server.properties), that is the reason for calling super.authorize.
+
+In case of not authorized, the rest of the logic in our authorize will check for group membership.
+
+The class GroupAuthorizer checks group cache first, then eventually use of LDAPAuthorize.
+
+Most of the classes in package `ldap` are already known, except
+* JAASContext - extracting the user and password used by kafka broker (exists in LDAP). Most LDAP servers require a binding before other operations (search, compare, ...) are allowed. 
+* LDAPAuthorize - performing the group membership verification, eventually, adding to group cache 
