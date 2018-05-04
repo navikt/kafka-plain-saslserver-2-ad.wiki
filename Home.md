@@ -3,4 +3,4 @@ The purpose of this documentation is three-folded
 2. Code documentation outlining LDAP bind (authentication verification) and LDAP group membership (authorization)
 3. Use of Apache Directory Studio, LDAP server up and running in a few minutes
 
-At the end, the reader should have a working kafka environment locally after approx 30 minutes.
+At the end, the reader should have a working kafka environment locally after approx 30 minutes. All configuration details are relative to Mac platform.
