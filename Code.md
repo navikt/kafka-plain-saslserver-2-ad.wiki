@@ -55,7 +55,7 @@ Classes in package `authorization` is the essence of authorization, group member
 
 _**Observation**_, we are not handling security between core kafka components (zookeeper, broker, schema registry - see super.users in server.properties), that is the reason for calling super.authorize.
 
-_**Observation**_, in order to keep authorization as simple as possible, the group mechanism is empty.
+_**Observation**_, in order to keep authorization as simple as possible, the group mechanism is empty. See use of `--group *` when adding consumer ACL to topic in section [3. Test drive](https://github.com/navikt/KafkaPlainSaslServer2AD/wiki/3.-Test-drive)
 ```kotlin
         //TODO ResourceType.GROUP - under change in minor version - CAREFUL!
         // Warning! Assuming no group considerations, thus implicitly, always empty group access control lists
