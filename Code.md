@@ -6,7 +6,7 @@ The focal point of authentication verification is placed in ```PlainSaslServer::
 The default SASL authentication is done by lookup into a JAAS config file containing all users of kafka (and passwords) on _**each**_ broker. That is replaced with the following simple logic
 * Is user/password in cache, then ok, otherwise do LDAPS bind and add to cache if successful
 
-```
+```kotlin
 ...
         /* TTN Replaced by ldap proxy below
         val expectedPassword = jaasContext.configEntryOption(JAAS_USER_PREFIX + username,
@@ -42,13 +42,13 @@ The default SASL authentication is done by lookup into a JAAS config file contai
         //NTT
 ...
 ```
-We have a self-service system called BASTA, automatic creation of service accounts, placing them just one level down from were all the other service accounts are created.
+Observation, we have a self-service system called BASTA, automatic creation of service accounts. Those are placed one level down from all the other service accounts. That's the reason for lookup with two different distinguished name (DN).
 
 The following classes, placed in package `ldap`, are used for authentication
 * LDAPConfig - holding the ldapconfig.yaml configuration
 * LDAPCache - containing a cache for bind and group membership
 * LDAPBase - base class for LDAP connection
-* LDAPAuthentication - based on LDAPBase, performing LDAP bind
+* LDAPAuthentication - based on LDAPBase, performing LDAP bind and eventually add to bind cache
 
 # Authorization
 Classes in package `authorization` is the essence of authorization, group membership of groups placed in topic ACLs. SimpleLDAPAuthorizer inherits from the default kafka open source SimpleAclAuthorizer. The focal point of authorization is SimpleLDAPauthorizer::authorize.
@@ -61,4 +61,4 @@ The class GroupAuthorizer checks group cache first, then eventually use of LDAPA
 
 Most of the classes in package `ldap` are already known, except
 * JAASContext - extracting the user and password used by kafka broker (exists in LDAP). Most LDAP servers require a binding before other operations (search, compare, ...) are allowed. 
-* LDAPAuthorize - performing the group membership verification, eventually, adding to group cache 
+* LDAPAuthorize - based on LDAPBase, performing the group membership verification and eventually add to group cache 
