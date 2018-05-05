@@ -42,7 +42,7 @@ The default SASL authentication is done by lookup into a JAAS config file contai
         //NTT
 ...
 ```
-Observation, we have a self-service system called BASTA, automatic creation of service accounts. Those are placed one level down from all the other service accounts. That's the reason for lookup with two different distinguished name (DN).
+_**Observation**_, we have a self-service system called BASTA, automatic creation of service accounts. Those are placed one level down from all the other service accounts. That's the reason for lookup with two different distinguished name (DN).
 
 The following classes, placed in package `ldap`, are used for authentication
 * LDAPConfig - holding the ldapconfig.yaml configuration
@@ -53,11 +53,18 @@ The following classes, placed in package `ldap`, are used for authentication
 # Authorization
 Classes in package `authorization` is the essence of authorization, group membership of groups placed in topic ACLs. SimpleLDAPAuthorizer inherits from the default kafka open source SimpleAclAuthorizer. The focal point of authorization is SimpleLDAPauthorizer::authorize.
 
-Observe that we are not handling security between kafka components (zookeeper, broker, schema registry - see super.users in server.properties), that is the reason for calling super.authorize.
+_**Observation**_, we are not handling security between core kafka components (zookeeper, broker, schema registry - see super.users in server.properties), that is the reason for calling super.authorize.
 
-In case of not authorized, the rest of the logic in our authorize will check for group membership.
-
-The class GroupAuthorizer checks group cache first, then eventually use of LDAPAuthorize.
+_**Observation**_, in order to keep authorization as simple as possible, the group mechanism is empty.
+```kotlin
+        //TODO ResourceType.GROUP - under change in minor version - CAREFUL!
+        // Warning! Assuming no group considerations, thus implicitly, always empty group access control lists
+        if (resource?.resourceType()?.toJava() == ResourceType.GROUP) {
+            log.debug("Authorization End - $principal trying $lOperation from $host on $lResource is authorized ($uuid)")
+            return true
+        }
+``` 
+In case of not authorized, the rest of the logic in our authorize will check for group membership. The class GroupAuthorizer checks group cache first, then eventually use of LDAPAuthorize.
 
 Most of the classes in package `ldap` are already known, except
 * JAASContext - extracting the user and password used by kafka broker (exists in LDAP). Most LDAP servers require a binding before other operations (search, compare, ...) are allowed. 
