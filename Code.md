@@ -61,4 +61,4 @@ The class GroupAuthorizer checks group cache first, then eventually use of LDAPA
 
 Most of the classes in package `ldap` are already known, except
 * JAASContext - extracting the user and password used by kafka broker (exists in LDAP). Most LDAP servers require a binding before other operations (search, compare, ...) are allowed. 
-* LDAPAuthorize - based on LDAPBase, performing the group membership verification and eventually add to group cache 
+* LDAPAuthorize - based on LDAPBase, performing group membership verification and eventually add to group cache 
