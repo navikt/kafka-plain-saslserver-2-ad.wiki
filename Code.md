@@ -8,41 +8,41 @@ The default SASL authentication is done by lookup into a JAAS config file contai
 
 ```kotlin
 ...
-        //TTN ADDED
-        log.debug("Authentication Start - $username")
+//TTN ADDED
+log.debug("Authentication Start - $username")
 
-        LDAPConfig.getByClasspath()
-                .let { ldapConfig ->
-                    // if not in cache, do ldap bind verification
-                    if (!(LDAPCache.userExists(ldapConfig.toUserDN(username), password) ||
-                                    LDAPCache.userExists(ldapConfig.toUserDNBasta(username), password)))
+LDAPConfig.getByClasspath()
+        .let { ldapConfig ->
+            // if not in cache, do ldap bind verification
+            if (!(LDAPCache.userExists(ldapConfig.toUserDN(username), password) ||
+                            LDAPCache.userExists(ldapConfig.toUserDNBasta(username), password)))
 
-                        LDAPAuthentication.init()
-                                .use { ldap ->
-                                    ldap.canUserAuthenticate(username, password)
-                                            .also { authenResult ->
-                                                if (authenResult.authenticated) {
-                                                    LDAPCache.userAdd(authenResult.userDN, password)
-                                                    log.info("Bind cache updated for ${authenResult.userDN}")
-                                                }
-                                                else
-                                                    log.error("Cannot authenticate $username, please verify AD")
-                                            }
-                                }.authenticated
-                    else {
-                        log.debug("$username is cached")
-                        true
-                    }
-                }
-                .also { authenticated ->
-                    if (authenticated)
-                        log.debug("Authentication End - successful authentication of $username")
-                    else {
-                        log.error("Authentication End - authentication failed for $username")
-                        throw SaslAuthenticationException("Authentication failed! Please verify $username in AD")
-                    }
-                }
-        //NTT        
+                LDAPAuthentication.init()
+                        .use { ldap ->
+                            ldap.canUserAuthenticate(username, password)
+                                    .also { authenResult ->
+                                        if (authenResult.authenticated) {
+                                            LDAPCache.userAdd(authenResult.userDN, password)
+                                            log.info("Bind cache updated for ${authenResult.userDN}")
+                                        }
+                                        else
+                                            log.error("Cannot authenticate $username, please verify AD")
+                                    }
+                        }.authenticated
+            else {
+                log.debug("$username is cached")
+                true
+            }
+        }
+        .also { authenticated ->
+            if (authenticated)
+                log.debug("Authentication End - successful authentication of $username")
+            else {
+                log.error("Authentication End - authentication failed for $username")
+                throw SaslAuthenticationException("Authentication failed! Please verify $username in AD")
+            }
+        }
+//NTT        
 ...
 ```
 _**Observation**_, we have a self-service system called BASTA, automatic creation of service accounts. Those are placed one level down from all the other service accounts. That's the reason for lookup with two different distinguished name (DN).
@@ -51,7 +51,7 @@ The following classes, placed in package `ldap`, are used for authentication
 * LDAPConfig - holding the ldapconfig.yaml configuration
 * LDAPCache - containing a cache for bind and group membership
 * LDAPBase - base class for LDAP connection
-* LDAPAuthentication - based on LDAPBase, performing LDAP bind and eventually add to bind cache
+* LDAPAuthentication - based on LDAPBase, performing LDAP bind 
 
 # Authorization
 Classes in package `authorization` is the essence of authorization, group membership of groups placed in topic ACLs. SimpleLDAPAuthorizer inherits from the default kafka open source SimpleAclAuthorizer. The focal point of authorization is SimpleLDAPauthorizer::authorize.
@@ -71,4 +71,4 @@ In case of not authorized, the rest of the logic in our authorize will check for
 
 Most of the classes in package `ldap` are already known, except
 * JAASContext - extracting the user and password used by kafka broker (exists in LDAP). Most LDAP servers require a binding before other operations (search, compare, ...) are allowed. 
-* LDAPAuthorize - based on LDAPBase, performing group membership verification and eventually add to group cache 
+* LDAPAuthorize - based on LDAPBase, performing group membership verification 
